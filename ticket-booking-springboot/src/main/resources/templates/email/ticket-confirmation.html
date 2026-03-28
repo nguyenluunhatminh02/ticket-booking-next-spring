@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Tickets Are Ready!</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f4f4f4; }
+        .container { background-color: #ffffff; border-radius: 8px; padding: 40px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .header { text-align: center; margin-bottom: 30px; }
+        .logo { font-size: 28px; font-weight: bold; color: #2563eb; }
+        .event-badge { background: linear-gradient(135deg, #2563eb, #7c3aed); color: white; padding: 20px; border-radius: 8px; text-align: center; margin: 20px 0; }
+        .event-name { font-size: 22px; font-weight: bold; margin-bottom: 8px; }
+        .event-date { font-size: 14px; opacity: 0.9; }
+        h1 { color: #1f2937; font-size: 24px; margin-bottom: 20px; }
+        p { color: #4b5563; margin-bottom: 15px; }
+        .ticket-card { border: 2px dashed #d1d5db; border-radius: 8px; padding: 16px; margin: 12px 0; background-color: #f9fafb; }
+        .ticket-code { font-size: 18px; font-weight: bold; color: #2563eb; font-family: monospace; }
+        .ticket-detail { color: #6b7280; font-size: 14px; margin: 4px 0; }
+        .qr-note { background-color: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 12px; margin: 20px 0; font-size: 14px; color: #1e40af; }
+        .button { display: inline-block; background-color: #2563eb; color: #ffffff !important; padding: 14px 32px; text-decoration: none; border-radius: 6px; font-weight: 600; margin: 20px 0; }
+        .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #9ca3af; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo" th:text="${appName}">Ticket Booking</div>
+        </div>
+        <h1>&#127915; Your Tickets Are Ready!</h1>
+        <p>Hi <span th:text="${firstName}">User</span>,</p>
+        <p>Great news! Your tickets have been confirmed. Here are your ticket details:</p>
+
+        <div class="event-badge">
+            <div class="event-name" th:text="${eventName}">Event Name</div>
+            <div class="event-date" th:text="${eventDate}">Event Date</div>
+            <div class="event-date" th:text="${venueName}">Venue</div>
+        </div>
+
+        <div th:each="ticket : ${tickets}" class="ticket-card">
+            <div class="ticket-code" th:text="${ticket.ticketCode}">TKT-XXXXXXXX</div>
+            <div class="ticket-detail" th:if="${ticket.tierName}">
+                Tier: <strong th:text="${ticket.tierName}">General</strong>
+            </div>
+            <div class="ticket-detail" th:if="${ticket.seatLabel}">
+                Seat: <strong th:text="${ticket.seatLabel}">A1</strong>
+            </div>
+            <div class="ticket-detail" th:if="${ticket.price}">
+                Price: <strong th:text="${ticket.price + ' ' + ticket.currency}">$0.00</strong>
+            </div>
+        </div>
+
+        <div class="qr-note">
+            &#128161; <strong>Important:</strong> Please present your QR code at the venue entrance for check-in.
+            You can view and download your QR codes from the "My Tickets" page.
+        </div>
+
+        <p style="text-align: center;">
+            <a th:href="${ticketsUrl}" class="button">View My Tickets</a>
+        </p>
+
+        <p>If you have any questions, please don't hesitate to contact us.</p>
+        <p>Enjoy the event! &#127881;</p>
+
+        <div class="footer">
+            <p>&copy; 2024 <span th:text="${appName}">Ticket Booking</span>. All rights reserved.</p>
+            <p>This is an automated email. Please do not reply directly.</p>
+        </div>
+    </div>
+</body>
+</html>

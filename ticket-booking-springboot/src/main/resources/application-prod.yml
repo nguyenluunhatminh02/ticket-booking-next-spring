@@ -1,0 +1,10 @@
+jwt:
+  private-key: ${JWT_PRIVATE_KEY}      # RSA asymmetric key
+  public-key: ${JWT_PUBLIC_KEY}
+security:
+  rate-limit.enabled: true
+  brute-force.max-attempts: 5
+spring:
+  web:
+    error:
+      include-message: never               # Không leak error details

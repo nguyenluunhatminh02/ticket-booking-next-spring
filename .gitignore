@@ -1,0 +1,59 @@
+# OS
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*~
+*.tmp
+*.iml
+*.iws
+*.ipr
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+hs_err_pid*
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Backend (Spring Boot / Java)
+target/
+build/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+*.class
+*.jar
+*.war
+*.ear
+
+# Frontend (Node / Next.js)
+node_modules/
+.next/
+out/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Runtime / Uploads
+uploads/

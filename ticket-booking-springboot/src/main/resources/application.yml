@@ -1,0 +1,332 @@
+spring:
+  config:
+    import: optional:file:.env[.properties]
+
+  application:
+    name: auth-service
+
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 200MB
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:auth_db}
+    username: ${DB_USERNAME:auth_user}
+    password: ${DB_PASSWORD:auth_password}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      idle-timeout: 600000
+      connection-timeout: 10000
+      max-lifetime: 1800000
+      leak-detection-threshold: 60000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        "[format_sql]": true
+        jdbc:
+          "[time_zone]": UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    clean-disabled: false
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 60000
+      lettuce:
+        pool:
+          max-active: 10
+          max-idle: 5
+          min-idle: 2
+
+  mail:
+    host: ${SMTP_HOST:smtp.gmail.com}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    cache: true
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+      properties:
+        "[enable.idempotence]": true
+        "[max.in.flight.requests.per.connection]": 5
+    consumer:
+      group-id: ticket-booking
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest
+      properties:
+        "[isolation.level]": read_committed
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:}
+            client-secret: ${GOOGLE_CLIENT_SECRET:}
+            scope: openid,email,profile
+            redirect-uri: "{baseUrl}/oauth2/callback/{registrationId}"
+          github:
+            client-id: ${GITHUB_CLIENT_ID:}
+            client-secret: ${GITHUB_CLIENT_SECRET:}
+            scope: user:email,read:user
+            redirect-uri: "{baseUrl}/oauth2/callback/{registrationId}"
+          microsoft:
+            client-id: ${MS_CLIENT_ID:}
+            client-secret: ${MS_CLIENT_SECRET:}
+            scope: openid,email,profile
+            redirect-uri: "{baseUrl}/oauth2/callback/{registrationId}"
+            authorization-grant-type: authorization_code
+            client-name: Microsoft
+        provider:
+          microsoft:
+            authorization-uri: https://login.microsoftonline.com/common/oauth2/v2.0/authorize
+            token-uri: https://login.microsoftonline.com/common/oauth2/v2.0/token
+            user-info-uri: https://graph.microsoft.com/oidc/userinfo
+            jwk-set-uri: https://login.microsoftonline.com/common/discovery/v2.0/keys
+            user-name-attribute: sub
+
+# JWT Configuration
+jwt:
+  access-token:
+    expiration: 900000  # 15 minutes in milliseconds
+  refresh-token:
+    expiration: 604800000  # 7 days in milliseconds
+  issuer: ${JWT_ISSUER:auth-service}
+  private-key: ${JWT_PRIVATE_KEY:}
+  public-key: ${JWT_PUBLIC_KEY:}
+
+# Security Configuration
+security:
+  password:
+    min-length: 12
+    max-length: 128
+    require-uppercase: true
+    require-lowercase: true
+    require-digit: true
+    require-special: true
+    history-count: 5
+    common-passwords-file: classpath:common-passwords.txt
+
+  rate-limit:
+    enabled: true
+    default-limit: 100
+    default-window: 60
+
+  brute-force:
+    max-attempts: 5
+    lockout-duration: 1800
+    progressive-delay: true
+
+  device:
+    max-devices: 3
+    session-timeout: 604800
+
+  email-verification:
+    enabled: true
+    token-expiry: 86400
+    resend-cooldown: 60
+
+  password-reset:
+    token-expiry: 3600
+    request-cooldown: 60
+    force-logout-on-reset: true
+
+  mfa:
+    enabled: true
+    issuer: ${MFA_ISSUER:Enterprise Auth}
+    backup-codes-count: 10
+
+  ip-whitelist:
+    enabled: false
+    allowed-ips: []
+
+# Application Configuration
+app:
+  name: Enterprise Auth Service
+  base-url: ${APP_BASE_URL:http://localhost:8082}
+  support-email: ${SUPPORT_EMAIL:support@example.com}
+  frontend-url: ${FRONTEND_URL:http://localhost:3000}
+  upload:
+    dir: ${UPLOAD_DIR:uploads}
+  cors:
+    allowed-origins:
+      - ${CORS_ORIGIN_1:http://localhost:3000}
+      - ${CORS_ORIGIN_2:http://localhost:3001}
+      - ${CORS_ORIGIN_3:http://localhost:8082}
+      - ${CORS_ORIGIN_4:http://localhost:3002}
+    allowed-methods: GET,POST,PUT,DELETE,OPTIONS
+    allowed-headers: "*"
+    allow-credentials: true
+    max-age: 3600
+  mapbox:
+    access-token: ${MAPBOX_ACCESS_TOKEN:}
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    "[com.minh.ticket_booking]": DEBUG
+    "[org.springframework.security]": INFO
+
+# OpenAPI Documentation
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+
+# Ticket Booking Configuration
+ticket:
+  reservation:
+    expiry-minutes: ${TICKET_RESERVATION_EXPIRY_MINUTES:15}
+    max-tickets-per-user: ${TICKET_MAX_PER_USER:4}
+    max-seats-per-request: ${TICKET_MAX_SEATS_PER_REQUEST:10}
+  queue:
+    batch-size: ${TICKET_QUEUE_BATCH_SIZE:100}
+    process-interval-ms: ${TICKET_QUEUE_INTERVAL_MS:5000}
+    active-slot-duration-seconds: ${TICKET_QUEUE_SLOT_DURATION:900}
+    activation-threshold: ${TICKET_QUEUE_ACTIVATION_THRESHOLD:50}
+  seat:
+    cache-ttl-minutes: ${TICKET_SEAT_CACHE_TTL:5}
+    websocket-update-enabled: true
+
+# Stripe Configuration
+stripe:
+  secret-key: ${STRIPE_SECRET_KEY:}
+  publishable-key: ${STRIPE_PUBLISHABLE_KEY:}
+  webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+  currency: ${STRIPE_CURRENCY:usd}
+
+# PayPal Configuration
+paypal:
+  mode: ${PAYPAL_MODE:sandbox}
+  client-id: ${PAYPAL_CLIENT_ID:}
+  client-secret: ${PAYPAL_CLIENT_SECRET:}
+  return-url: ${PAYPAL_RETURN_URL:${APP_BASE_URL:http://localhost:8082}/api/v1/payments/callback/paypal}
+  cancel-url: ${PAYPAL_CANCEL_URL:${FRONTEND_URL:http://localhost:3000}/reservations}
+  webhook-id: ${PAYPAL_WEBHOOK_ID:}
+
+# PayOS Configuration
+payos:
+  client-id: ${PAYOS_CLIENT_ID:}
+  api-key: ${PAYOS_API_KEY:}
+  checksum-key: ${PAYOS_CHECKSUM_KEY:}
+  return-url: ${PAYOS_RETURN_URL:${FRONTEND_URL:http://localhost:3000}/reservations}
+  cancel-url: ${PAYOS_CANCEL_URL:${FRONTEND_URL:http://localhost:3000}/reservations}
+
+# Mux Configuration (Video Streaming)
+mux:
+  token-id: ${MUX_SIGNING_KEY_ID:}
+  private-key: ${MUX_SIGNING_PRIVATE_KEY:}
+  access-token-id: ${MUX_ACCESS_TOKEN_ID:}
+  secret-key: ${MUX_SECRET_KEY:}
+  playback-token-expiry-seconds: ${MUX_PLAYBACK_TOKEN_EXPIRY:7200}
+
+server:
+  port: ${SERVER_PORT:8082}
+  forward-headers-strategy: framework
+  servlet:
+    context-path: /
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# Resilience4j Circuit Breaker Configuration
+resilience4j:
+  circuitbreaker:
+    instances:
+      mux:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+        permittedNumberOfCallsInHalfOpenState: 3
+        minimumNumberOfCalls: 5
+        slidingWindowType: COUNT_BASED
+      stripe:
+        slidingWindowSize: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 60s
+        permittedNumberOfCallsInHalfOpenState: 2
+        minimumNumberOfCalls: 3
+      paypal:
+        slidingWindowSize: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 60s
+        permittedNumberOfCallsInHalfOpenState: 2
+        minimumNumberOfCalls: 3
+      payos:
+        slidingWindowSize: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 60s
+        permittedNumberOfCallsInHalfOpenState: 2
+        minimumNumberOfCalls: 3
+  retry:
+    instances:
+      mux:
+        maxAttempts: 3
+        waitDuration: 1s
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+      stripe:
+        maxAttempts: 2
+        waitDuration: 500ms
+      paypal:
+        maxAttempts: 2
+        waitDuration: 500ms
+      payos:
+        maxAttempts: 2
+        waitDuration: 500ms

@@ -1,0 +1,61 @@
+# Development Profile Configuration
+spring:
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: update
+
+  # Exclude Kafka auto-config when broker is unavailable in dev
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
+
+  # Redis password for development
+  data:
+    redis:
+      password: ${REDIS_PASSWORD:}
+
+  mail:
+    host: localhost
+    port: 1025
+    username:
+    password:
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+    # For development, use MailHog (SMTP 1025, Web UI 8025)
+
+# Use symmetric key for development (RSA for production)
+jwt:
+  # Use environment variable for JWT secret - DO NOT hardcode in production
+  secret: ${JWT_SECRET:ZGV2LXNlY3JldC1rZXktZm9yLWp3dC1zaWduaW5nLW1pbi01MTItYml0cy1yZXF1aXJlZC1oZXJlLXBhZGRpbmctZXh0cmEhIQ==}
+
+logging:
+  level:
+    root: INFO
+    "[com.minh.ticket_booking]": DEBUG
+    "[org.springframework.security]": DEBUG
+    "[org.hibernate.SQL]": DEBUG
+
+# Disable some security features for easier development
+security:
+  rate-limit:
+    enabled: false
+  brute-force:
+    max-attempts: 10
+  ip-whitelist:
+    enabled: false
+
+# Auto-verify email on registration (for dev/testing only)
+app:
+  skip-email-verification: true
+
+# Mux Configuration for Development - use environment variables
+mux:
+  token-id: ${MUX_TOKEN_ID:}
+  private-key: ${MUX_PRIVATE_KEY:}
+  access-token-id: ${MUX_ACCESS_TOKEN_ID:}
+  secret-key: ${MUX_SECRET_KEY:}

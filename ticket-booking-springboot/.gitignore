@@ -1,0 +1,68 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+node_modules
+
+.next
+
+.env
+.env.local
+ 
+### Additional common ignores ###
+# OS
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Logs and runtime
+*.log
+logs/
+hs_err_pid*
+
+# Java build artifacts
+*.class
+*.jar
+*.war
+*.ear
+
+# Runtime uploads (do not commit uploaded files)
+uploads/
+
+# Temp/editor files
+*.tmp
+*.swp
+*~
+
+.github
